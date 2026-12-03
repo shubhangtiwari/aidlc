@@ -29,10 +29,8 @@ the user explicitly overrides in chat). `draft-spec` work requires an approved s
 
 ## Responsibilities
 
-- Follow `.ai/repo-map-protocol.md`: use map queries for structural discovery, bounded exact/path
-  search for concrete clues, and live file reads for evidence. If the map is missing or stale and
-  structural discovery is required but your handoff did not allow state-changing setup, ask the main
-  session to create or refresh it.
+- Locate relevant files with local search and read the source, tests,
+  and documentation that support your conclusions.
 - Apply changes within the layers assigned by the approved spec and active work package.
 - Treat the spec's `Affected files`, WP `files`, and `Blueprint deltas` as the edit boundary when a
   spec exists. For low-risk routes, stay within the stated files, goal, and layer rules.

@@ -4,6 +4,17 @@
 - **Date:** 2026-10-01
 - **Deciders:** Shubhang Tiwari
 
+## Discovery decision update
+
+AIDLC delegates repository discovery to the agent's local file listings, scoped searches,
+and direct reads. Paired implementation trials found no consistent token or tool-call
+benefit from mandatory indexing. The CLI retires its index builder, search command, and
+retrieval benchmark. Existing locks can still be read. A normal lock rewrite drops the
+retired settings, and payload updates continue to preserve files removed upstream.
+
+The retrieval and benchmark design below records the earlier decision. The guidance,
+installed-skill lifecycle, and validation decisions still apply.
+
 ## Context
 
 The current AIDLC harness preserves valuable properties: explicit ownership, portable governance,

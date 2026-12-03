@@ -24,12 +24,7 @@ type TargetManifest struct {
 }
 
 type WorkspaceRecord struct {
-	IDEs []IDE              `json:"ides,omitempty"`
-	Map  MapWorkspaceRecord `json:"map,omitempty"`
-}
-
-type MapWorkspaceRecord struct {
-	Include []string `json:"include,omitempty"`
+	IDEs []IDE `json:"ides,omitempty"`
 }
 
 type UpstreamRef struct {

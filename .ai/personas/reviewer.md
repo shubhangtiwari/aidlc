@@ -23,10 +23,8 @@ and the approved spec.
 Apply the reviewer checklist from the active domain profile at
 `<scope-root>/docs/architecture/<domain>.md`. Always verify, regardless of domain:
 
-0. **Evidence retrieval** — follow `.ai/repo-map-protocol.md`; use map queries for structural
-   discovery, bounded exact/path search for concrete clues, and live file reads for evidence. If the
-   map is missing or stale and structural discovery is required but your handoff did not allow
-   state-changing setup, ask the main session to create or refresh it.
+0. **Evidence retrieval.** Locate relevant files with local search and read the source, tests,
+   and documentation that support your conclusions.
 1. **Layer purity** — diff respects the layer rules of the active profile.
 2. **Test placement** — tests sit in the gates the profile defines (unit / integration / evals or
    domain-specific equivalents).

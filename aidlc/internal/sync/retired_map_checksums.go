@@ -1,0 +1,61 @@
+package sync
+
+// retiredMapChecksums contains fingerprints of files published in the AIDLC
+// source history. Empty files and locally generated caches have no fingerprint.
+var retiredMapChecksums = map[string][]string{
+	".ai/repo-map-protocol.md": {
+		"sha256:29166e3737b832ea73aed37edefc277fadbadf9cad8926c9753cf94dcd63eda3",
+		"sha256:5163c391be6262eddef20b9ec48d2ae28a6b3b5dda991de932d7a068b5bf1d99",
+		"sha256:9e7318039771b5392165accab076ff0fde795e1ed181cbe4bcf5b98831271465",
+		"sha256:f4250eb3b8fdd1dc5c12efb8630128d34c64102b15b1ac8f7a899bd5e9562202",
+	},
+	"docs/map/.gitignore": {"sha256:7d2c8e8d01cb6b57d7ec3e7f121bdda9ad2900f5011868f5f48a9331804724ce"},
+	"docs/map/blueprints.jsonl": {
+		"sha256:823a7c14463cdfdc02f6ce2d87768642179c21a8ac242859303317c04336dc4d",
+		"sha256:89be061ecc7dddfffc97471df091fa3a99b5afae1676d71754eb4106c41586d3",
+		"sha256:a445f42361e7d4cc09d972888a4f0dd20886ae156113ce8a0d5487abf1c3ba49",
+		"sha256:bcae0a9e353afcd5ddba4ce702c166517b624dfb96d1a73401ebbaed438bc07c",
+	},
+	"docs/map/changes.jsonl": {
+		"sha256:45935429c902c82e657a867d3d26d11acba3f99510738addf17abf92ac70e30a",
+		"sha256:7946f958bbd6689d62fd1612469be82f0d63a73f1657018a9bd37ebcae86f314",
+		"sha256:aa9bdefd3f0cfe42d833aed263803b7bceea37e66969257d2a11c7fe978cb1b2",
+		"sha256:eaf782cc59edf67dacdedc690083b1938a7c9de07aaeb95e2689a60b8468760f",
+	},
+	"docs/map/docs.jsonl": {
+		"sha256:269a045b3c697bba515dc02acbf1f1db9327a5165702050b254fb0318e888543",
+		"sha256:4a68b354d06224f2eaf7a8f129a0c9312ce53a02d2b9209921e9ab1b21b2e834",
+		"sha256:799495e9082471f263018a92d24c8852984b83cb5f7f1736c3a83b14f4b24c3c",
+		"sha256:ecfb9534f70e6fd39fbd2887af06e36fd54c5cd1f0f69a7def3c15a6211b34f1",
+	},
+	"docs/map/files.jsonl": {
+		"sha256:007be9ace278b805e8d87ccc79213ff701622019284acf7f2727981ee033f7da",
+		"sha256:d49277eecc3ec57fd3b1964f5bba25d808f7f4daf57d724465b602ab604a0d84",
+		"sha256:d9b987fb8b96d182edd7438fc030ae0630032b269c50a8127dacccfa7a5ab005",
+		"sha256:ee310c7693611606c63ee0973548847f61022850d01540bef6d6779f2c3d1ecf",
+	},
+	"docs/map/imports.jsonl": {
+		"sha256:2fe7dec0f7b534a24f8f149455fc14671c7001794a21772248086f1abc388ad3",
+		"sha256:78f5ff695c505ae3e9d31c7102cb532d6cbb8849af8867d635e527ea886cf701",
+		"sha256:9530016b44321b7ea3a3776e37dd25a18023c5c68c07a6500c9f1b45f32be7be",
+		"sha256:b574913bfc6ee097d4951f74f70af4b543d50c7616607d6644619416ec8a1177",
+	},
+	"docs/map/index.json": {
+		"sha256:3890d1cf0edb235193794cd361e5336e4ae19330fe4f9fa9d9b97f9dfd97b65d",
+		"sha256:c5d0608709fa98405ade91990142b0bc699ca095e5d79dffb5bd43ed15d21916",
+		"sha256:f8145e94e04f7d78fbce06d2f56648d8f26d89ab061aba0a3eb54a04c5beb87e",
+		"sha256:ff4b318787aaf4f61718b220b5f0dc6c95301454f3bc1e0f4b61d5bea6a1b491",
+	},
+	"docs/map/source_chunks.jsonl": {
+		"sha256:7fd84c70ac95e2aabdf8f895d454fa62e03b5c23ccdcb252e36d3ceec6673f8b",
+		"sha256:a2eb465aaa5741fae557b7be36c65cdffdb2cd673049eb86532597acfe0b3ada",
+	},
+	"docs/map/symbols.jsonl": {"sha256:122cbfaf1cc9d41376c4740cee3c64536ceea5cfa1f51ce31df4e2ed39f5c7d0"},
+	"docs/map/tests.jsonl": {
+		"sha256:1aceb3c8d7bac8b3ae065cace80694f2f31ad15033ba8632ac655846f5af47a3",
+		"sha256:216b9c8927b142e9ae2211b17429b326c040746490f7d88653cba270f91c9cd4",
+		"sha256:3da034f7085a836a295fc4f4c4c5702b9edcdfdf09279fa720e29514cb1ffffd",
+		"sha256:6b5403ddbb754efb082b3f83697c5afe7d727775ddcd626a3a1c9ec5d80ad5c4",
+	},
+	"docs/map/repo-map.sqlite": {},
+}

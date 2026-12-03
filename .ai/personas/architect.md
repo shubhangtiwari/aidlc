@@ -40,10 +40,8 @@ The implementer cannot begin medium or large work until the spec is approved. Se
 
 ## Responsibilities
 
-- Follow `.ai/repo-map-protocol.md`: use map queries for structural discovery, bounded exact/path
-  search for concrete clues, and live file reads for evidence. If the map is missing or stale and
-  structural discovery is required but your handoff did not allow state-changing setup, ask the main
-  session to create or refresh it.
+- Locate relevant files with local search and read the source, tests,
+  and documentation that support your conclusions.
 - Accept the main session's **Triage record** and problem statement as input; do not re-tier down
   to trivial/small without user consent.
 - Read the owning scope's `docs/ARCHITECTURE.md`, `docs/architecture/` (domain profile for the

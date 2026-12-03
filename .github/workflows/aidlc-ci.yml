@@ -31,7 +31,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: aidlc/go.mod
-          cache-dependency-path: aidlc/go.sum
+          cache-dependency-path: aidlc/go.mod
       - name: Build local aidlc binary
         run: |
           cd aidlc

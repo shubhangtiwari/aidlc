@@ -33,7 +33,7 @@ func TestTargetManifestGeneratedProjectionJSONShape(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Marshal() error = %v", err)
 	}
-	want := `{"schema_version":1,"upstream":{"source":"local","ref":"main","commit":"HEAD"},"workspace":{"ides":["codex"],"map":{}},"generated":{"ide":"codex","version":"v1.0.0","projections":[{"ide":"codex","source":".ai/skills/installed/local-helper/SKILL.md","path":".codex/skills/local-helper/SKILL.md","checksum":"sha256:projection","mode":"0644"}]},"files":null}`
+	want := `{"schema_version":1,"upstream":{"source":"local","ref":"main","commit":"HEAD"},"workspace":{"ides":["codex"]},"generated":{"ide":"codex","version":"v1.0.0","projections":[{"ide":"codex","source":".ai/skills/installed/local-helper/SKILL.md","path":".codex/skills/local-helper/SKILL.md","checksum":"sha256:projection","mode":"0644"}]},"files":null}`
 	if string(got) != want {
 		t.Fatalf("Marshal() = %s, want %s", got, want)
 	}

@@ -31,10 +31,6 @@ It does not own root template source files except by reading the public template
 | `aidlc/internal/cli` | Interface | Root command wiring and process-facing concerns. |
 | `aidlc/internal/commands` | Application | Init, update, upgrade, and version orchestration. |
 | `aidlc/internal/generator` | Application | IDE file generation. |
-| `aidlc/internal/repomap` | Application | Repo-map scanning, query orchestration, staleness checks, and JSONL fallback query. |
-| `aidlc/internal/repomap/model` | Contracts | Repo-map record schemas, index metadata, cache/query interfaces, JSONL helpers, and content hashing. |
-| `aidlc/internal/repomap/cache` | Infrastructure | SQLite FTS5 cache builder, querier, and FTS5 capability probe. |
-| `aidlc/internal/search` | Infrastructure | Optional bounded local `rg` exact-search adapter for query augmentation. |
 | `aidlc/internal/skills` | Application | Installed local skill install/list/remove lifecycle and projection cleanup. |
 | `aidlc/internal/sync` | Application | Manifest-aware planning and copy decisions. |
 | `aidlc/internal/source` | Infrastructure | GitHub archive and local-source access. |
@@ -45,59 +41,13 @@ It does not own root template source files except by reading the public template
 
 ## Cross-package Contracts
 
-- Commands: `benchmark`, `doctor`, `init`, `map`, `query`, `skill`, `update`, `upgrade`,
-  `validate`, and `version`.
+- Commands: `doctor`, `init`, `skill`, `update`, `upgrade`, `validate`, and `version`.
 - Native persona rendering consumes `.ai/models.defaults.toml` by IDE and persona. Codex renders
   `model` directly and translates source `reasoning` to `model_reasoning_effort`; Claude Code
   renders `model` and source `effort` as agent-frontmatter `effort`; Cursor renders `model` only
   and has no effort field. Empty or absent source values omit their corresponding generated field.
   The defaults are inherited or opt-in values, not fixed mandatory model selections for every
   generated repository.
-- `aidlc map [--dir DIR] [--include DIR[,DIR...]] [--check]` builds the repository navigation
-  index for `DIR` (default `.`). A normal run scans the target repository using the saved
-  `workspace.map.include` whitelist from `aidlc.lock.json`, writes deterministic JSONL shards and
-  `docs/map/index.json`, rebuilds the derived `docs/map/repo-map.sqlite` cache, prints a stable
-  plain-text summary, and exits `0`. `--include` normalizes, saves, and uses an explicit
-  comma-separated folder whitelist. On the first interactive run without a saved whitelist, the
-  command detects candidate root folders, asks the user to confirm them, saves the confirmed list,
-  and then builds the map. On later runs it reuses the saved whitelist without prompting. A
-  non-interactive first run without `--include` exits `2` with deterministic guidance.
-- `aidlc map --check` is read-only. It rejects `--include`, requires a saved
-  `workspace.map.include` whitelist, does not prompt, does not write `aidlc.lock.json`, and compares
-  the current files under the saved whitelist to `docs/map/index.json`. It prints
-  `repo map: fresh` or a deterministic stale report, exits `0` when fresh, exits `1` when stale,
-  and exits `2` for invalid usage or unreadable map state. A mismatch between the saved whitelist
-  and the include list recorded in `docs/map/index.json` is stale output.
-- `aidlc query [--dir DIR] [--limit N] [--shard NAME] [--diagnostics] [--format tsv|json]
-  <search terms>` queries the repo map for `DIR` (default `.`) and prints ranked tab-separated rows
-  as `<path>\t<score>\t<snippet>` by default.
-  `--limit` defaults to `10`; negative limits and empty search terms exit `2`. Raw text compiles to
-  the public `SearchPlanV1` contract internally while preserving simple CLI behavior. High-signal
-  path, symbol, or literal clues may enable bounded exact search. Without `--shard`, query uses
-  `docs/map/repo-map.sqlite` when present and falls back to JSONL linear scan when the cache is
-  absent or returns no useful raw results. Query text is normalized for lexical matching so
-  question-shaped searches drop connector noise while preserving code-shaped terms; the public TSV
-  output format and exit behavior do not change. `--shard` forces JSONL fallback for the selected
-  shard. Successful empty result sets exit `0` with no rows. `--diagnostics` reports omissions and
-  fallback notes on stderr, and JSON output may include diagnostics.
-- `aidlc query --plan-json JSON` and `aidlc query --plan-file PATH` execute public
-  `SearchPlanV1` input with version, question, terms, phrases, symbols, paths, globs, languages,
-  shards, include-tests hint, relationship depth, optional `exact_search`, and limit. Plan parsing
-  rejects malformed JSON, multiple JSON values, unsupported versions, absolute paths, parent
-  traversal, malformed globs, unknown shards, invalid exact-search paths, invalid relationship
-  depth, and invalid raw-text/plan flag combinations with deterministic exit `2` errors. Recursive
-  `**` globs match zero or more complete path segments.
-  Structured plan output uses the same tab-separated result rows as raw text. When the SQLite cache
-  is present, plan execution is hybrid: SQLite FTS handles text channels while deterministic JSONL
-  channels handle paths, recursive globs, symbols, source chunks, imports, and test links. It is not
-  fallback-only unless the cache is absent or unusable.
-- Map/query dependency boundary: command orchestration accepts `repomap/model` interfaces for cache
-  building, querying, and exact search. The CLI root wires the concrete SQLite implementation and
-  the optional local `rg` search adapter into those interfaces as a narrow composition-root
-  exception; application command code must not import `aidlc/internal/repomap/cache` or
-  `aidlc/internal/search` directly. CLI root wiring may construct and pass concrete dependencies
-  only. It must not contain repo-map business logic, persistence logic, scanning/query behavior, or
-  direct infrastructure operations beyond dependency assembly.
 - `aidlc init <claude|codex|cursor|copilot|windsurf|all> [--source github|local] [--url URL]
   [--ref REF] [--path PATH] [--dry-run] [--force]` copies the public template payload and then
   generates the requested IDE files, recording concrete workspace IDEs in `aidlc.lock.json`. Init
@@ -119,10 +69,6 @@ It does not own root template source files except by reading the public template
   exits `0` on pass, `1` on validation failures, and `2` for usage or unreadable state. It does not
   prove human approval authenticity, model-review authenticity, host write isolation, or token
   usage.
-- `aidlc benchmark retrieval --dir DIR --queries PATH [--output PATH]` runs opt-in local retrieval
-  benchmark fixtures and emits a v1 benchmark record with expected paths, recall/precision,
-  repeated reads, retries, output bytes/words, source-heavy baseline bytes, optional host-reported
-  usage fields, current revision when available, and a dirty-tree digest for the query set.
 - `aidlc upgrade [--repo owner/repo] [--version latest|TAG] [--install-dir DIR] [--dry-run]`
   upgrades the installed CLI binary from GitHub release assets. The default repository is
   `shubhangtiwari/aidlc`, the default version selector is `latest`, and the default destination is
@@ -139,13 +85,11 @@ It does not own root template source files except by reading the public template
 - Supported IDEs: `claude`, `codex`, `cursor`, `copilot`, `windsurf`, and aggregate `all`.
 - Target lock: root `aidlc.lock.json` records schema version, upstream source/ref/commit,
   authoritative `workspace.ides`, generated IDE metadata, tracked payload paths, file checksums,
-  file modes, repo-map whitelist state under `workspace.map.include`, installed-skill native
+  file modes, installed-skill native
   projection ownership records under `generated.projections`, and command metadata such as source
   kind and local source path. `workspace.ides` stores concrete IDE identifiers only,
   de-duplicated in canonical supported IDE order; `all` expands to every concrete IDE before
-  persistence. `workspace.map.include` stores normalized slash-relative folder paths used by
-  `aidlc map` and `aidlc map --check`; explicit include writes preserve existing upstream,
-  generated, files, workspace IDE, metadata, and unknown lock fields. Tracked payload paths are
+  persistence. Tracked payload paths are
   destination paths: the AIDLC repository root `LICENSE` payload is tracked in target repositories
   as `licenses/aidlc.md`, leaving any consumer root `LICENSE` outside AIDLC ownership.
 - Legacy fallback: when `aidlc.lock.json` is absent, `.aidlc/manifest.json` may supply
@@ -170,16 +114,14 @@ It does not own root template source files except by reading the public template
   for invalid usage. Findings include sanitized-shell and CI guidance, including `AIDLC_BIN` and
   installer PATH next steps.
 - Repository `make init <ide>` and `make update` targets are thin wrappers around the native CLI.
-  Public `.ai/Makefile.inc` repo-map helpers resolve `aidlc` through explicit `AIDLC_BIN`, then
+  Public `.ai/Makefile.inc` helpers resolve `aidlc` through explicit `AIDLC_BIN`, then
   `command -v aidlc`, then supported common install locations including
   `$LOCALAPPDATA/Programs/aidlc/bin/aidlc.exe`, `$HOME/.local/bin`, `$HOME/bin`,
   `/opt/homebrew/bin`, and `/usr/local/bin` on Unix-like systems, with Windows executable variants
-  where supported by the shell. `make ai-map`, `make ai-map-check`, `make ai-query`, and
-  `make ai-doctor`, `make ai-validate`, and `make ai-benchmark` share that resolver. Resolver
+  where supported by the shell. `make ai-doctor` and `make ai-validate` share that resolver. Resolver
   failure exits `2` before invoking a helper command and prints guidance for `AIDLC_BIN`,
   `make ai-doctor`, Unix `AIDLC_INSTALL_DIR`, and Windows user PATH behavior. `ai-validate` runs
-  `aidlc validate --dir .` plus `AI_VALIDATE_ARGS`; `ai-benchmark` runs `aidlc benchmark` plus
-  `AI_BENCHMARK_ARGS`. These targets do not define a separate Bash compatibility contract.
+  `aidlc validate --dir "$(AI_DIR)"` plus `AI_VALIDATE_ARGS`. Both helpers default to the current directory.
 - Exit behavior: successful no-op exits `0`, conflicts exit `1`, and invalid usage exits `2`.
   Successful forced init/update overwrites exit `0`; `--force` does not downgrade usage, source,
   fetch, manifest, generation, lock, write, or upgrade errors.
@@ -194,26 +136,19 @@ Source repository state owned by `aidlc/` is limited to the isolated Go module, 
 release configuration, installers, and release verification scripts. Target repositories may
 receive `aidlc.lock.json`, public template payload files including `licenses/aidlc.md`, and
 generated IDE files such as `AGENTS.md`, `CLAUDE.md`, `.codex/**`, `.cursor/**`, `.claude/**`,
-`.github/copilot-instructions.md`, and `.windsurfrules`. Target repositories may also receive
-repo-specific generated map artifacts from `aidlc map` under `docs/map/`: committed canonical JSONL
-shards including `docs/map/source_chunks.jsonl`, `docs/map/symbols.jsonl`, and `docs/map/index.json`,
-plus the ignored derived cache `docs/map/repo-map.sqlite`. The saved map whitelist in
-`aidlc.lock.json` is authoritative for subsequent map builds and read-only freshness checks. The
-consumer repository root `LICENSE` is not
+`.github/copilot-instructions.md`, and `.windsurfrules`. The consumer repository root `LICENSE` is not
 owned by AIDLC after license relocation; init and update must not create, overwrite, delete, or
-track it as the active AIDLC license payload. The root lock owns workspace IDE selections, map
-include selections, tracked payload checksums, generation metadata, and update source metadata.
+track it as the active AIDLC license payload. The root lock owns workspace IDE selections, tracked payload checksums, generation metadata, and update source metadata.
 Legacy `.aidlc/manifest.json` may still be read for compatibility but is no longer the authoritative
 write target. During conflicted init, the partial root lock records only accepted upstream payload
 files plus generation/workspace metadata; conflicted payload paths are excluded from tracked clean
 file entries. Forced init and forced update may replace divergent public payload destination files
 and then record those overwritten paths as clean tracked files in `aidlc.lock.json`.
-Removed-upstream files, private paths, unknown local files, and local-only files remain outside
-forced deletion or overwrite behavior.
-Local task records under `docs/tasks/*.task.json` and retrieval benchmark records under
-`docs/tasks/*.benchmark.json` are optional consumer evidence artifacts. They are not copied as broad
-public payload and are used only when a workflow chooses to provide them to `aidlc validate` or
-`aidlc benchmark`.
+Updates generally preserve removed-upstream files, private paths, and local-only files. The
+one-time retired repo-map migration removes an explicit set of verified files before rewriting
+the lock. Dry runs preview it, and `--force` leaves its checksum rules in place. The lock records
+completion so later runs preserve any files left for manual review.
+Local task records under `docs/tasks/*.task.json` are optional consumer evidence for `aidlc validate`.
 Installed skill sources under `.ai/skills/installed/<name>/` are consumer-owned local state.
 Normal update and forced update must preserve them even when an upstream manifest attempts to
 target that subtree. Init/update may project installed skills into native IDE folders for Codex,
@@ -258,18 +193,6 @@ machine PATH or target repository payload state.
   `checksums.txt`.
 - `.github/workflows/aidlc-release.yml` and `aidlc/scripts/build-release-assets.sh` own
   cross-platform static binary packaging, checksums, and GitHub release asset upload.
-- `modernc.org/sqlite` is embedded only through `aidlc/internal/repomap/cache` to provide the local
-  FTS5 query cache. The dependency must remain pure Go and compatible with CGO-disabled release
-  builds. Repo-map query execution must not introduce embeddings, vector tables, model runtimes,
-  network services, parser dependencies, language servers, or external search engine runtimes.
-- Optional exact/path discovery may invoke local `rg` only through `aidlc/internal/search`, with
-  `exec.CommandContext`, fixed-string arguments, validated slash-relative path hints, bounded
-  result and byte limits, short timeouts, and unavailable-safe diagnostics. No shell, hosted search,
-  vector, model, or network dependency is part of this adapter.
-- The interface-layer `aidlc/internal/cli` package may bind `aidlc/internal/repomap/cache`
-  implementations and `aidlc/internal/search` exact-search implementations into `repomap/model`
-  interfaces as the CLI composition root. This exception does not allow application packages to
-  import cache, SQLite, or search adapter packages directly.
 - Local-source mode is allowed for tests and development fixtures.
 - Normal init/update flows must not call Bash, Make, rsync, or git.
 - Root Makefile init/update targets may invoke the native CLI for repository developer workflows,
@@ -315,21 +238,6 @@ guidance parity where hardcoded spec-gate text exists. Cursor guidance tests mus
 generation for scope-aware spec ownership invariants. Forced init/update coverage must prove
 overwrite output rows, exit `0` on successful forced overwrites, lock tracking of overwritten public
 payload paths, regenerated requested or persisted IDE files, private path exclusion, dry-run force
-read-only behavior, unchanged non-forced conflict behavior, map/query root CLI help and routing,
-skill/validate/benchmark root CLI help and routing, installed local skill install/list/remove,
-consumer-owned installed source preservation during normal and forced update, generated native
-projection ownership and diverged-projection preservation on removal, query plan CLI coverage for
-`--plan-json`, `--plan-file`, malformed plan validation, invalid flag combinations, exact-search
-diagnostics, JSON diagnostics, and unchanged tab-separated output rows, repo-map build output with `docs/map/` JSONL
-shards including `source_chunks.jsonl` and `symbols.jsonl`, `index.json`, and derived SQLite cache,
-saved map whitelist persistence and reuse, first-run map include confirmation, non-interactive
-first-run guidance, read-only `aidlc map --check` behavior, include mismatch stale output,
-staleness exit codes, structured plan recall@10 of at least 0.85 across at least 14 labeled fixture
-queries, raw text recall@10 of at least 0.70 across the same representative natural-language and
-question-shaped code queries, compact `--limit 10` output at least 30 percent smaller than the
-source-heavy baseline while preserving expected paths, JSONL fallback superset behavior for the
-same queries, unknown-location retrieval benchmark metrics, validation command coverage for
-approved specs, changed scopes, stale check/review evidence, and dirty-tree content digests, map
-artifact regeneration coverage, and `make aidlc-release-check` coverage proving the SQLite
-dependency and optional `rg` adapter do not break CGO-disabled cross-compilation and no hosted,
-model, vector, parser, or network-service dependency is introduced.
+read-only behavior, unchanged non-forced conflict behavior, installed skill lifecycle and native
+projection ownership, and validation coverage for approved specs, changed scopes, stale check
+and review evidence, and dirty-tree content digests.

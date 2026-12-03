@@ -77,6 +77,9 @@ work_packages:
 
 # Refresh persona model defaults and effort
 
+> Historical implementation record. References to repository indexing and its helpers
+> describe the retired discovery workflow. See the discovery update in ADR-1790867975.
+
 ## Context
 
 The public `.ai/models.defaults.toml` payload still selects earlier Codex and Claude models, and the

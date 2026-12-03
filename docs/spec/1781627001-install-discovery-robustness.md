@@ -135,6 +135,9 @@ work_packages:
 
 # Install Discovery Robustness
 
+> Historical implementation record. References to repository indexing and its helpers
+> describe the retired discovery workflow. See the discovery update in ADR-1790867975.
+
 ## Context
 
 Local troubleshooting showed a product gap: `aidlc` can be installed correctly but remain

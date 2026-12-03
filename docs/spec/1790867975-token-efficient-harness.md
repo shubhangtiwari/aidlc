@@ -249,6 +249,9 @@ work_packages:
 
 # Token-Efficient Harness Redesign
 
+> Historical implementation record. References to repository indexing and its helpers
+> describe the retired discovery workflow. See the discovery update in ADR-1790867975.
+
 ## Context
 
 The honest harness audit found that AIDLC's current governance model preserves important ownership,

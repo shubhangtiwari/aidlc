@@ -144,7 +144,7 @@ func RunInit(ctx context.Context, opts contract.InitOptions) (CommandResult, err
 
 	record := generationRecord(opts.IDE)
 	record.Projections = generated.Projections
-	manifest := templatesync.ManifestFromAcceptedPlan(plan, record, commandMetadata(contract.CommandInit, opts.Source))
+	manifest := templatesync.ManifestFromAcceptedPlan(plan, record, commandMetadata(contract.CommandInit, opts.Source, previous))
 	selection, err := initWorkspaceIDEs(previous, opts.IDE)
 	if err != nil {
 		return result, err
@@ -158,11 +158,13 @@ func RunInit(ctx context.Context, opts contract.InitOptions) (CommandResult, err
 }
 
 type CommandResult struct {
-	Mode      templatesync.Mode
-	DryRun    bool
-	Plan      templatesync.Plan
-	Written   []string
-	Generated []string
+	Mode       templatesync.Mode
+	DryRun     bool
+	Plan       templatesync.Plan
+	Written    []string
+	Generated  []string
+	RetiredMap []templatesync.RetiredMapDecision
+	Removed    []string
 }
 
 func defaultSourceOptions() contract.SourceOptions {
@@ -242,8 +244,28 @@ func printCommandResult(w io.Writer, result CommandResult) {
 		return
 	}
 	fmt.Fprintln(w, "◆ plan")
+	retiredPaths := make(map[string]bool, len(result.RetiredMap))
+	for _, decision := range result.RetiredMap {
+		retiredPaths[decision.Path] = true
+	}
 	for _, decision := range result.Plan.Decisions {
+		if retiredPaths[decision.Path] {
+			continue
+		}
 		fmt.Fprintf(w, "%s %s %s\n", decision.State, decision.Path, decision.Reason)
+	}
+	for _, decision := range result.RetiredMap {
+		action := "preserve-retired-file"
+		if decision.RemovesFile() {
+			action = "remove-retired-file"
+		}
+		fmt.Fprintf(w, "%s %s %s\n", action, decision.Path, decision.Reason)
+	}
+	if len(result.Removed) > 0 {
+		fmt.Fprintln(w, "✓ removed")
+		for _, name := range result.Removed {
+			fmt.Fprintf(w, "remove %s retired repo map\n", name)
+		}
 	}
 	if len(result.Written) > 0 {
 		fmt.Fprintln(w, "✓ written")
@@ -306,7 +328,7 @@ func sourceOptionsFromManifest(manifest *contract.TargetManifest) contract.Sourc
 	return opts
 }
 
-func commandMetadata(command contract.CommandName, source contract.SourceOptions) map[string]string {
+func commandMetadata(command contract.CommandName, source contract.SourceOptions, previous *contract.TargetManifest) map[string]string {
 	metadata := map[string]string{
 		"command":     string(command),
 		"source_kind": source.Kind,
@@ -316,6 +338,9 @@ func commandMetadata(command contract.CommandName, source contract.SourceOptions
 	}
 	if source.Path != "" {
 		metadata["source_path"] = source.Path
+	}
+	if previous != nil && previous.Metadata[templatesync.RetiredMapCleanupKey] == "1" {
+		metadata[templatesync.RetiredMapCleanupKey] = "1"
 	}
 	return metadata
 }

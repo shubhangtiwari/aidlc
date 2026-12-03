@@ -14,7 +14,6 @@ repository wrapper.
 - `skills/` — reusable playbooks. Bundled skills are payload-owned; `.ai/skills/installed/**` is
   local consumer-owned state and must be preserved by init/update, including force updates.
 - `templates/` — spec, task-record, and approval-brief templates.
-- `repo-map-protocol.md` — navigation rules for map, exact, and conventional discovery.
 - `references/` and `scripts/` — public reference material and maintenance helpers listed in the
   template manifest.
 
@@ -34,9 +33,8 @@ Medium, large, or still-uncertain work spanning multiple scopes needs one approv
 
 ## Discovery
 
-Follow `.ai/repo-map-protocol.md`. Use map queries for structural discovery when available, and use
-bounded exact/path search for concrete filenames, symbols, or literals. Query results are hints; read
-the real source, tests, specs, ADRs, and blueprints before editing or reviewing.
+Use local file listings and scoped searches to locate relevant source, tests, and documentation.
+Read the files that support your conclusions before editing or reviewing.
 
 ## Routing
 

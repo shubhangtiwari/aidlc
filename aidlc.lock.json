@@ -12,14 +12,7 @@
       "cursor",
       "copilot",
       "windsurf"
-    ],
-    "map": {
-      "include": [
-        ".ai",
-        "aidlc",
-        "docs"
-      ]
-    }
+    ]
   },
   "generated": {
     "ide": "all",
@@ -29,12 +22,12 @@
   "files": [
     {
       "path": ".ai/Makefile.inc",
-      "checksum": "sha256:c9c84c29114e2fe8f9ea4686ef60dd94799f56790434cd32b8475896a19ff035",
+      "checksum": "sha256:fc6614d852ac874843aecffc4d27e54a16cc8df230ac22634eec6a7b96456ecd",
       "mode": "0644"
     },
     {
       "path": ".ai/README.md",
-      "checksum": "sha256:85fa1dd88d8f072285ba83f4c4bba3680a60ff41aaaefe4872a2ac226ac88b46",
+      "checksum": "sha256:00c5a4a7de1d0a0f4892cce431b20370721845cd9f88b0e57f001bb6a08d9941",
       "mode": "0644"
     },
     {
@@ -44,17 +37,17 @@
     },
     {
       "path": ".ai/personas/architect.md",
-      "checksum": "sha256:1e83f790ea1306ef04d0fd207fbe893a9d79e9ade8db4d9fc16114cc6ff717ff",
+      "checksum": "sha256:74c6180f1f99b1bc615397a155531d2ab954bc89917bdbaecf4e5227fbebc426",
       "mode": "0644"
     },
     {
       "path": ".ai/personas/implementer.md",
-      "checksum": "sha256:26de2ea017fcbc3bf5433bf5d1cb1cd412cd23110e4b9f8b0079a5b4d518d4b2",
+      "checksum": "sha256:0e1919d676da265399ad35c1720a5c2e8d189c904251c233910ec66c453f1e78",
       "mode": "0644"
     },
     {
       "path": ".ai/personas/reviewer.md",
-      "checksum": "sha256:89c17d765ac5cab5c2a4444f17e7c3ee238907327c20d18a70062bfef7cf2203",
+      "checksum": "sha256:788198ec726624e635a2843a1a3766e08c704e133a05db72941edecacc0100c7",
       "mode": "0644"
     },
     {
@@ -118,11 +111,6 @@
       "mode": "0644"
     },
     {
-      "path": ".ai/repo-map-protocol.md",
-      "checksum": "sha256:9e7318039771b5392165accab076ff0fde795e1ed181cbe4bcf5b98831271465",
-      "mode": "0644"
-    },
-    {
       "path": ".ai/scripts/finalize_spec.sh",
       "checksum": "sha256:79e4208758a9024b102719b0fb804fbe8c54aab856939b7ab0ed972cc57ce754",
       "mode": "0755"
@@ -139,7 +127,7 @@
     },
     {
       "path": ".ai/skills/init-architecture.md",
-      "checksum": "sha256:d126efbac30fabb7037034325b5641c02d84798f12790031cef963d885f3227c",
+      "checksum": "sha256:66e80fa22cb431471e560222ac72c04ad95692a5e3ba3583df2a1496a6333532",
       "mode": "0644"
     },
     {
@@ -165,11 +153,6 @@
     {
       "path": "docs/blueprints/README.md",
       "checksum": "sha256:d892606a91ff6f4ec15867714c3cb0a46162453be63c2d7e4baca42900bfe3ae",
-      "mode": "0644"
-    },
-    {
-      "path": "docs/map/.gitignore",
-      "checksum": "sha256:7d2c8e8d01cb6b57d7ec3e7f121bdda9ad2900f5011868f5f48a9331804724ce",
       "mode": "0644"
     },
     {

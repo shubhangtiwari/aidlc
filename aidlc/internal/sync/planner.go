@@ -87,10 +87,6 @@ func BuildPlan(req PlanRequest) (Plan, error) {
 	for _, name := range paths {
 		upstream, hasUpstream := upstreamFiles[name]
 		prev, hasPrevious := previous[name]
-		localChecksum, localExists, err := targetChecksum(req.TargetDir, name)
-		if err != nil {
-			return Plan{}, err
-		}
 
 		if !hasUpstream {
 			plan.Decisions = append(plan.Decisions, Decision{
@@ -98,9 +94,13 @@ func BuildPlan(req PlanRequest) (Plan, error) {
 				State:            StateRemovedUpstream,
 				Reason:           "tracked file is no longer present upstream; local file is not deleted",
 				PreviousChecksum: prev.Checksum,
-				LocalChecksum:    localChecksum,
 			})
 			continue
+		}
+
+		localChecksum, localExists, err := targetChecksum(req.TargetDir, name)
+		if err != nil {
+			return Plan{}, err
 		}
 
 		upstreamChecksum := BytesChecksum(upstream.Content)

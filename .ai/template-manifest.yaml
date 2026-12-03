@@ -18,7 +18,6 @@ payload:
     - .ai/references/architectures/tiered-service/blueprint-template.md
     - .ai/references/ci/github-finalize-spec.yml
     - .ai/references/ci/gitlab-finalize-spec.yml
-    - .ai/repo-map-protocol.md
     - .ai/Makefile.inc
     - .ai/scripts/finalize_spec.sh
     - .ai/skills/architecture-diagrams.md
@@ -30,7 +29,6 @@ payload:
     - .ai/templates/task-record.md
     - docs/adr/README.md
     - docs/blueprints/README.md
-    - docs/map/.gitignore
     - docs/spec/README.md
     - source: LICENSE
       target: licenses/aidlc.md
@@ -39,9 +37,6 @@ payload:
     - docs/adr/[0-9]*-*.md
     - docs/blueprints/aidlc.md
     - docs/blueprints/template-payload.md
-    - docs/map/*.jsonl
-    - docs/map/index.json
-    - docs/map/repo-map.sqlite
     - docs/tasks/**
     - .ai/skills/installed/**
     - docs/ARCHITECTURE.md

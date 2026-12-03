@@ -20,9 +20,17 @@ func FileChecksum(path string) (string, error) {
 	}
 	defer file.Close()
 
-	hash := sha256.New()
-	if _, err := io.Copy(hash, file); err != nil {
+	checksum, err := readerChecksum(file)
+	if err != nil {
 		return "", fmt.Errorf("hash %s: %w", path, err)
+	}
+	return checksum, nil
+}
+
+func readerChecksum(r io.Reader) (string, error) {
+	hash := sha256.New()
+	if _, err := io.Copy(hash, r); err != nil {
+		return "", err
 	}
 	return "sha256:" + hex.EncodeToString(hash.Sum(nil)), nil
 }

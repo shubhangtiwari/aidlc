@@ -93,6 +93,10 @@ func RunUpdate(ctx context.Context, opts contract.UpdateOptions) (CommandResult,
 		return CommandResult{}, err
 	}
 	result := CommandResult{Mode: templatesync.ModeUpdate, DryRun: opts.DryRun, Plan: plan}
+	result.RetiredMap, err = templatesync.PlanRetiredMapCleanup(opts.TargetDir, previous, plan)
+	if err != nil {
+		return result, fmt.Errorf("plan retired repo-map cleanup: %w", err)
+	}
 	if opts.DryRun {
 		return result, nil
 	}
@@ -125,7 +129,15 @@ func RunUpdate(ctx context.Context, opts contract.UpdateOptions) (CommandResult,
 	if len(ides) > 0 {
 		generated.Projections = generatedProjections
 	}
-	manifest := templatesync.ManifestFromPlan(plan, generated, commandMetadata(contract.CommandUpdate, opts.Source))
+	result.RetiredMap, result.Removed, err = templatesync.ApplyRetiredMapCleanup(opts.TargetDir, result.RetiredMap)
+	if err != nil {
+		return result, err
+	}
+	metadata := commandMetadata(contract.CommandUpdate, opts.Source, previous)
+	if len(result.RetiredMap) > 0 {
+		metadata[templatesync.RetiredMapCleanupKey] = "1"
+	}
+	manifest := templatesync.ManifestFromPlan(plan, generated, metadata)
 	manifest.Workspace.IDEs = ides
 	if err := templatesync.WriteManifest(opts.TargetDir, manifest); err != nil {
 		return result, err

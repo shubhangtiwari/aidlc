@@ -33,7 +33,6 @@ help:
 	@echo "  make aidlc-release-check # validate aidlc release packaging prerequisites"
 	@echo "  make validate-governance # validate governance docs and public payload manifest"
 	@echo "  make ai-validate         # run executable governance validation through aidlc"
-	@echo "  make ai-benchmark        # run an aidlc benchmark command; pass AI_BENCHMARK_ARGS"
 	@echo "  make install   # download Go dependencies for the isolated aidlc module"
 	@echo "  make run       # run the local aidlc CLI help"
 	@echo "  make test      # run the repository governance and aidlc gates"

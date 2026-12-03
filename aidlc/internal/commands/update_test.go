@@ -759,3 +759,105 @@ func removeTargetFile(t testing.TB, target, name string) {
 		t.Fatalf("remove %s: %v", name, err)
 	}
 }
+
+func TestUpdateRetiresOnlyVerifiedRepoMapFiles(t *testing.T) {
+	sourceRoot := createTemplateSource(t)
+	manifestPath := ".ai/template-manifest.yaml"
+	sourceManifest := testutil.ReadFile(t, sourceRoot, manifestPath)
+	testutil.WriteFile(t, sourceRoot, manifestPath, strings.Replace(sourceManifest, "  include:\n", "  include:\n    - .ai/Makefile.inc\n", 1))
+	testutil.WriteFile(t, sourceRoot, ".ai/Makefile.inc", "ai-doctor:\n\t@true\n")
+	target := t.TempDir()
+	initOpts := contract.InitOptions{
+		IDE: contract.IDECodex, TargetDir: target,
+		Source: contract.SourceOptions{Kind: "local", Path: sourceRoot, Ref: "current"},
+	}
+	ctx := context.Background()
+	if _, err := RunInit(ctx, initOpts); err != nil {
+		t.Fatal(err)
+	}
+	const protocol = ".ai/repo-map-protocol.md"
+	const ignore = "docs/map/.gitignore"
+	const legacyIgnore = "repo-map.sqlite\n"
+	const unverified = "docs/map/files.jsonl"
+	const unrelated = "docs/map/notes.md"
+	testutil.WriteFile(t, target, protocol, "tracked protocol\n")
+	testutil.WriteFile(t, target, ignore, legacyIgnore)
+	testutil.WriteFile(t, target, unverified, "{\"path\":\"locally-generated.go\"}\n")
+	testutil.WriteFile(t, target, unrelated, "local notes\n")
+
+	lock, err := templatesync.ReadManifest(target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lock.Files = append(lock.Files, contract.ManifestFile{
+		Path: protocol, Checksum: templatesync.BytesChecksum([]byte("tracked protocol\n")),
+	})
+	if err := templatesync.WriteManifest(target, *lock); err != nil {
+		t.Fatal(err)
+	}
+	before := testutil.ReadFile(t, target, contract.TargetManifestPath)
+	opts := contract.UpdateOptions{TargetDir: target, Source: initOpts.Source, DryRun: true}
+	preview, err := RunUpdate(ctx, opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stdout bytes.Buffer
+	printCommandResult(&stdout, preview)
+	for _, entry := range []string{"remove-retired-file " + protocol, "remove-retired-file " + ignore, "preserve-retired-file " + unverified} {
+		if !strings.Contains(stdout.String(), entry) {
+			t.Fatalf("missing %q in preview:\n%s", entry, &stdout)
+		}
+	}
+	if len(preview.Removed) != 0 || testutil.ReadFile(t, target, contract.TargetManifestPath) != before {
+		t.Fatal("dry run changed cleanup or lock state")
+	}
+	assertExists(t, target, protocol)
+	assertExists(t, target, ignore)
+
+	opts.DryRun = false
+	result, err := RunUpdate(ctx, opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(result.Removed, ",") != protocol+","+ignore {
+		t.Fatalf("removed = %v", result.Removed)
+	}
+	assertMissing(t, target, protocol)
+	assertMissing(t, target, ignore)
+	assertExists(t, target, unverified)
+	assertExists(t, target, unrelated)
+
+	result, err = RunUpdate(ctx, opts)
+	if err != nil || len(result.RetiredMap) != 0 || len(result.Removed) != 0 {
+		t.Fatalf("cleanup reran: %+v, %v", result.RetiredMap, err)
+	}
+}
+
+func TestUpdatePreservesEditedRetiredFileEvenWhenForcedAndRetried(t *testing.T) {
+	sourceRoot := createTemplateSource(t)
+	manifestPath := ".ai/template-manifest.yaml"
+	sourceManifest := testutil.ReadFile(t, sourceRoot, manifestPath)
+	testutil.WriteFile(t, sourceRoot, manifestPath, strings.Replace(sourceManifest, "  include:\n", "  include:\n    - .ai/Makefile.inc\n", 1))
+	testutil.WriteFile(t, sourceRoot, ".ai/Makefile.inc", "ai-doctor:\n\t@true\n")
+	target := t.TempDir()
+	const retiredFile = "docs/map/.gitignore"
+	const edited = "repo-map.sqlite\n"
+	testutil.WriteFile(t, target, retiredFile, edited)
+	if err := templatesync.WriteManifest(target, contract.TargetManifest{Files: []contract.ManifestFile{
+		{Path: retiredFile, Checksum: templatesync.BytesChecksum([]byte("# different installed bytes\n"))},
+	}}); err != nil {
+		t.Fatal(err)
+	}
+	opts := contract.UpdateOptions{TargetDir: target, Force: true, Source: contract.SourceOptions{
+		Kind: "local", Path: sourceRoot, Ref: "current",
+	}}
+	for range 2 {
+		result, err := RunUpdate(context.Background(), opts)
+		if err != nil || len(result.Removed) != 0 {
+			t.Fatalf("update removed edited file: %v, %v", result.Removed, err)
+		}
+		if got := testutil.ReadFile(t, target, retiredFile); got != edited {
+			t.Fatalf("edited file = %q, want %q", got, edited)
+		}
+	}
+}

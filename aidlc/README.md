@@ -12,13 +12,10 @@ are performed by the generated agent harness after `aidlc init <ide>` has create
 ```text
 aidlc doctor [flags]
 aidlc init <claude|codex|cursor|copilot|windsurf|all> [flags]
-aidlc map [flags]
-aidlc query [flags] <search terms>
 aidlc skill <install|list|remove> [flags]
 aidlc update [flags]
 aidlc upgrade [flags]
 aidlc validate [flags]
-aidlc benchmark retrieval [flags]
 aidlc version
 ```
 
@@ -53,44 +50,6 @@ requested IDE files, writes an honest partial lock, and exits `1`.
 With `--force`, conflicting public payload destinations become explicit overwrite decisions.
 Forced runs replace those divergent payload files, record them as clean tracked files in
 `aidlc.lock.json`, and exit `0` when no non-force error occurs.
-
-## `aidlc map`
-
-```text
-aidlc map [flags]
-```
-
-`map` builds the repository navigation index under `docs/map/` for the selected repository root.
-By default it scans the current directory, writes deterministic JSONL shards, writes
-`docs/map/index.json`, rebuilds the derived `docs/map/repo-map.sqlite` query cache, prints a stable
-plain-text summary, and exits `0`.
-
-With `--check`, `map` does not rebuild artifacts. It compares the content hashes in
-`docs/map/index.json` with the current files, prints `repo map: fresh` when the map is current or a
-deterministic stale report when it is not, exits `0` when fresh, exits `1` when stale, and exits `2`
-for invalid usage or unreadable map state.
-
-## `aidlc query`
-
-```text
-aidlc query [flags] <search terms>
-```
-
-`query` searches the repository map for the selected repository root and prints ranked
-tab-separated rows as `<path>\t<score>\t<snippet>`. It uses `docs/map/repo-map.sqlite` when present
-and falls back to a JSONL scan of `docs/map/` artifacts when the cache is absent or raw cache
-retrieval returns no useful rows while fallback has matches. `--shard` forces the JSONL path for
-one shard.
-
-Raw query text and structured plans may use optional bounded exact search when they contain
-high-signal path, symbol, or literal clues. Exact search uses local `rg` when it is available,
-passes fixed-string arguments directly without a shell, validates slash-relative path hints, and
-falls back to map results with diagnostics when `rg` is missing, times out, or truncates output.
-`--diagnostics` writes those notes to stderr. `--format json` returns JSON rows and may include the
-same diagnostics.
-
-Successful queries exit `0`, including empty result sets, which print no rows. Empty search terms,
-negative limits, invalid usage, or unreadable map state exit `2`.
 
 ## `aidlc skill`
 
@@ -127,21 +86,6 @@ Validation does not authenticate human approval, prove model review quality, pro
 isolation, or compute real LLM tokens or cost. It reports only artifacts the local CLI can inspect.
 Passing validation exits `0`, validation failures exit `1`, and usage or unreadable state exits `2`.
 
-## `aidlc benchmark`
-
-```text
-aidlc benchmark retrieval [--dir DIR] --queries PATH [--output PATH]
-```
-
-`benchmark retrieval` runs deterministic local retrieval fixtures and emits a v1 benchmark record as
-JSON. The record includes command, revision when available, dirty-tree content digest for the query
-set, expected and matched paths, recall@10, precision@10, critical misses, repeated reads, retries,
-output bytes, output words, source-heavy baseline bytes, compact reduction, and optional
-host-reported token or cost fields when a host provides them.
-
-When `--output` is set, the file must not already exist and is written inside the selected
-repository. Without `--output`, the JSON record is printed to stdout.
-
 ## `aidlc update`
 
 ```text
@@ -153,13 +97,18 @@ is absent. It fetches or reads the configured upstream source/ref, applies manif
 updates, regenerates the IDE files persisted in `workspace.ides`, and writes the root lock after a
 clean non-dry-run update.
 
-Divergent local files are reported as conflicts and are not overwritten. Files removed upstream are
-reported but not deleted from the target repository.
+Update reports conflicts for divergent payload files and normally preserves files removed
+upstream. `--force` allows conflicting public payload writes. The retired repo-map cleanup
+uses the same verification rules in both modes.
 
-With `--force`, otherwise conflicting public payload destinations become overwrite decisions.
-Forced update still never deletes files removed upstream and never overwrites private paths,
-local-only files, installed skill sources, task evidence, or files outside
-`.ai/template-manifest.yaml`.
+When updating an existing installation to the scaffold without repository indexing,
+`aidlc update --dry-run` previews a one-time cleanup with `remove-retired-file` and
+`preserve-retired-file` entries. Update removes retired templates that match their previous
+lock checksum and recognized files that match published AIDLC checksums. It reports edited
+and unverifiable files for manual review, including locally generated index shards or
+SQLite caches without a trusted checksum. Files at other paths are outside the cleanup.
+A successful update records completion in the lock so later updates leave preserved
+files in place.
 
 ## `aidlc upgrade`
 
@@ -234,17 +183,6 @@ aidlc init codex --source local --path /path/to/aidlc
 aidlc update --source local --path /path/to/aidlc --ref main
 ```
 
-## Map and Query Flags
-
-| Flag | Meaning |
-| --- | --- |
-| `--dir DIR` | Repository root to map or query. Default: `.`. |
-| `--check` | For `map`, check whether existing `docs/map/` artifacts are fresh instead of rebuilding them. |
-| `--limit N` | For `query`, maximum ranked rows to print. Default: `10`. |
-| `--shard NAME` | For `query`, search one JSONL shard directly instead of using the SQLite cache. |
-| `--diagnostics` | For `query`, write retrieval diagnostics and omission notes to stderr. |
-| `--format tsv|json` | For `query`, choose TSV rows or JSON output. |
-
 ## Skill Flags
 
 | Flag | Meaning |
@@ -263,14 +201,6 @@ aidlc update --source local --path /path/to/aidlc --ref main
 | `--changed-file PATH` | Changed file path to validate; may be repeated. |
 | `--high-risk` | Require approved spec and task record review evidence. |
 | `--format text|json` | Choose text or JSON validation output. |
-
-## Benchmark Flags
-
-| Flag | Meaning |
-| --- | --- |
-| `--dir DIR` | Repository root to benchmark. Default: `.`. |
-| `--queries PATH` | JSON retrieval query fixture path, slash-relative to `--dir`. |
-| `--output PATH` | Optional new JSON output path, slash-relative to `--dir`. |
 
 ## Doctor Flags
 

@@ -1,10 +1,5 @@
-AI_MAP_DIR ?= .
-AI_MAP_INCLUDE ?=
-AI_QUERY ?=
-AI_QUERY_LIMIT ?= 10
-AI_QUERY_SHARD ?=
+AI_DIR ?= $(if $(AI_MAP_DIR),$(AI_MAP_DIR),.)
 AI_VALIDATE_ARGS ?=
-AI_BENCHMARK_ARGS ?=
 AIDLC_SYSTEM_BIN_DIRS ?= /opt/homebrew/bin /usr/local/bin
 
 AIDLC_RESOLVE = aidlc_bin="$$( \
@@ -44,23 +39,7 @@ if [ -z "$$aidlc_bin" ]; then \
 	exit 2; \
 fi
 
-.PHONY: ai-map ai-map-check ai-query ai-doctor ai-validate ai-benchmark
-
-ai-map:
-	@$(AIDLC_RESOLVE); \
-	"$$aidlc_bin" map --dir "$(AI_MAP_DIR)" $(if $(AI_MAP_INCLUDE),--include "$(AI_MAP_INCLUDE)")
-
-ai-map-check:
-	@$(AIDLC_RESOLVE); \
-	"$$aidlc_bin" map --dir "$(AI_MAP_DIR)" --check
-
-ai-query:
-	@if [ -z "$(AI_QUERY)" ]; then \
-		printf '%s\n' 'usage: make ai-query AI_QUERY="search terms" [AI_QUERY_LIMIT=10] [AI_QUERY_SHARD=shard]'; \
-		exit 2; \
-	fi
-	@$(AIDLC_RESOLVE); \
-	"$$aidlc_bin" query --dir "$(AI_MAP_DIR)" --limit "$(AI_QUERY_LIMIT)" $(if $(AI_QUERY_SHARD),--shard "$(AI_QUERY_SHARD)") "$(AI_QUERY)"
+.PHONY: ai-doctor ai-validate
 
 ai-doctor:
 	@$(AIDLC_RESOLVE); \
@@ -71,12 +50,8 @@ ai-doctor:
 		printf '%s\n' 'For sanitized IDE shells or CI, pass AIDLC_BIN explicitly.' >&2; \
 		exit 2; \
 	fi; \
-	"$$aidlc_bin" doctor --dir "$(AI_MAP_DIR)"
+	"$$aidlc_bin" doctor --dir "$(AI_DIR)"
 
 ai-validate:
 	@$(AIDLC_RESOLVE); \
-	"$$aidlc_bin" validate --dir "$(AI_MAP_DIR)" $(AI_VALIDATE_ARGS)
-
-ai-benchmark:
-	@$(AIDLC_RESOLVE); \
-	"$$aidlc_bin" benchmark $(AI_BENCHMARK_ARGS)
+	"$$aidlc_bin" validate --dir "$(AI_DIR)" $(AI_VALIDATE_ARGS)

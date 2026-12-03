@@ -14,11 +14,11 @@ func TestTaskRecordV1JSONShape(t *testing.T) {
 		Risk:          TaskRiskHigh,
 		ScopeRoot:     ".",
 		BaseRevision:  "HEAD~1",
-		OwnedFiles:    []string{"aidlc/internal/commands/query.go"},
+		OwnedFiles:    []string{"aidlc/internal/commands/validate.go"},
 		ContentDigest: "sha256:owned",
 		Acceptance:    []string{"make aidlc-test passes"},
 		Decisions: []TaskDecisionRecord{{
-			Summary: "Use bounded rg exact search",
+			Summary: "Check changed-file ownership",
 			Sources: []string{"docs/adr/1790867975-token-efficient-harness.md"},
 			FreshAt: "2026-10-01",
 		}},
@@ -41,7 +41,7 @@ func TestTaskRecordV1JSONShape(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Marshal() error = %v", err)
 	}
-	want := `{"schema_version":1,"id":"task-1790867975-token-efficient-harness","spec":"docs/spec/1790867975-token-efficient-harness.md","risk":"high","scope_root":".","base_revision":"HEAD~1","owned_files":["aidlc/internal/commands/query.go"],"content_digest":"sha256:owned","acceptance":["make aidlc-test passes"],"decisions":[{"summary":"Use bounded rg exact search","sources":["docs/adr/1790867975-token-efficient-harness.md"],"fresh_at":"2026-10-01"}],"checks":[{"command":"make aidlc-test","status":"passed","revision":"HEAD","content_digest":"sha256:owned"}],"review":{"kind":"independent","evidence":"reviewer finding summary","revision":"HEAD","content_digest":"sha256:owned"},"open_next_steps":[]}`
+	want := `{"schema_version":1,"id":"task-1790867975-token-efficient-harness","spec":"docs/spec/1790867975-token-efficient-harness.md","risk":"high","scope_root":".","base_revision":"HEAD~1","owned_files":["aidlc/internal/commands/validate.go"],"content_digest":"sha256:owned","acceptance":["make aidlc-test passes"],"decisions":[{"summary":"Check changed-file ownership","sources":["docs/adr/1790867975-token-efficient-harness.md"],"fresh_at":"2026-10-01"}],"checks":[{"command":"make aidlc-test","status":"passed","revision":"HEAD","content_digest":"sha256:owned"}],"review":{"kind":"independent","evidence":"reviewer finding summary","revision":"HEAD","content_digest":"sha256:owned"},"open_next_steps":[]}`
 	if string(got) != want {
 		t.Fatalf("Marshal() = %s, want %s", got, want)
 	}
